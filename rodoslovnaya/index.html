@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Родословная семьи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий семейный архив, бережно и точно
+   IDEA: родословное древо на листе — окошки людей, линии к родителям, пометки чернилами как в советских свидетельствах
+   PICTURE: само древо: вверху дети, под ними дедушка и бабушка, ниже — родители, деды, прадеды; корни внизу, поколения полосами
+   COLOUR and TYPE: белый лист, чернильно-фиолетовый акцент, цвет рода тонкой полосой на окошке; PT Serif имена, PT Sans текст
+   LAYOUT: древо во всю ширину с прокруткой, ниже карточки людей с документами, места, поиски, источники */
+:root{--bg:#ffffff;--paper:#f4f6f2;--ink:#1d1b22;--mute:#5d5a66;--line:#c9cec4;--vio:#4f2d91;--grn:#3f6b55;--amb:#8a5a00;--rb:#4f2d91;--rl:#2f7a55;--re:#a0620a;--rm:#1f5f99}
+@supports (color:light-dark(#000,#fff)){
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141c);--paper:light-dark(#f4f6f2,#1f1d27);--ink:light-dark(#1d1b22,#ece9f2);--mute:light-dark(#5d5a66,#a9a4b5);--line:light-dark(#c9cec4,#45414f);--vio:light-dark(#4f2d91,#b9a2f0);--grn:light-dark(#3f6b55,#8fc4a9);--amb:light-dark(#8a5a00,#e3b45c);
+--rb:light-dark(#4f2d91,#b9a2f0);--rl:light-dark(#2f7a55,#86cfa8);--re:light-dark(#a0620a,#e6b45e);--rm:light-dark(#1f5f99,#8ec0ee)}
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.nm{font-family:"PT Serif",Georgia,serif}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0 0 12px}
+h3{font-size:20px;margin:0}
+a{color:var(--vio)}
+.band{padding:clamp(22px,4vw,52px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px;color:var(--mute)}
+.b{display:inline-block;font-size:12px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.b.doc{color:var(--grn)}.b.arch{color:var(--vio)}.b.leg{color:var(--amb)}.b.q{color:var(--mute);border-style:dashed}
+.sw{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:2px;margin-right:5px}
+/* древо */
+.treeband{background:var(--paper);border-block:1px solid var(--line);padding-inline:0}
+.treehead{padding-inline:max(4vw,16px)}
+.scroller{overflow:auto;padding:18px max(4vw,16px) 26px;-webkit-overflow-scrolling:touch}
+.canvas{position:relative;width:max-content;margin:0 auto}
+.canvas>svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.canvas{padding-left:112px}
+.canvas path{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.canvas path.c-b{stroke:var(--rb)}.canvas path.c-l{stroke:var(--rl)}.canvas path.c-e{stroke:var(--re)}.canvas path.c-m{stroke:var(--rm)}
+.canvas path.c-b,.canvas path.c-l,.canvas path.c-e,.canvas path.c-m{stroke-opacity:.6}
+.canvas path.m{stroke:var(--vio);stroke-width:2.4;stroke-opacity:1}
+#bands{position:absolute;inset:0;pointer-events:none}
+.bg{position:absolute;left:0;right:0;border-radius:12px;background:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.035));border:1px solid light-dark(rgb(0 0 0/.045),rgb(255 255 255/.05))}
+.bg .gl{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:92px;font-size:12px;line-height:1.3;color:var(--mute)}
+.bg .gl b{display:block;font:700 13px/1.2 "PT Serif",Georgia,serif;color:var(--ink);margin-bottom:2px}
+.unit{display:flex;flex-direction:column;align-items:center}
+.par{display:flex;align-items:flex-start;gap:14px;margin-top:40px}
+.rootrow{display:flex;align-items:flex-start;gap:56px}.rootrow>.unit:first-child{align-items:flex-end}.rootrow>.unit:last-child{align-items:flex-start}
+.kidsrow{display:flex;margin-bottom:44px}
+.box{position:relative;width:156px;padding:8px 10px 9px;border:1px solid var(--line);border-top:5px solid var(--c,var(--line));border-radius:8px;background:var(--bg);background:color-mix(in srgb,var(--c,var(--line)) 9%,var(--bg));font-size:13px;line-height:1.3;text-align:left;cursor:pointer;color:inherit;font-family:inherit;display:block}
+.box:hover,.box:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
+.box .sn{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:14px;display:block}
+.box .gn{display:block}
+.box .yr{display:block;color:var(--mute);margin-top:3px}
+.box .rl{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.box.unk{border-style:dashed;border-top-width:1px;background:transparent;color:var(--mute);cursor:default;width:120px;text-align:center;display:flex;align-items:center;justify-content:center}
+.box.root{width:184px;box-shadow:0 2px 0 var(--line);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
+.box.kids{width:260px;cursor:default;border-top-color:var(--vio)}
+.hint{font-size:14px;color:var(--mute);padding:0 max(4vw,16px)}
+/* карточки */
+.rod{margin-top:34px}
+.rod>p{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:14px 16px 12px;background:var(--bg);scroll-margin-top:12px}
+.card:target{box-shadow:0 0 0 2px var(--vio)}
+.card .life{color:var(--mute);font-size:15px;margin:2px 0 10px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.card dt{color:var(--mute)}.card dd{margin:0}
+.card ul,.card ol{margin:8px 0 0;padding-left:22px;font-size:15px}
+.card li{margin:4px 0}
+.card ol>li::marker{color:var(--mute)}
+.card .todo{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.card .todo b{font-size:13px;color:var(--mute);font-weight:400}
+.card .todo li{color:var(--mute)}
+.kidsl{font-size:15px;margin-top:8px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.th{border:1px solid var(--line);border-radius:6px;padding:0;background:none;cursor:zoom-in;overflow:hidden;width:96px;height:72px}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.gal figure{margin:0}.gal .th{width:100%;height:160px}.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+/* окно документа */
+.lb{position:fixed;inset:0;background:rgb(10 8 16/.86);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:calc(100vh - 90px);border-radius:6px;background:#fff}
+.lb .x{position:absolute;top:10px;right:12px;min-width:44px;min-height:44px;border:0;border-radius:22px;background:#fff;color:#111;font-size:22px;cursor:pointer}
+.lb p{position:absolute;bottom:8px;left:16px;right:16px;color:#fff;font-size:14px;text-align:center;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:400}
+.qs li{margin:8px 0;max-width:78ch}
+.src li{margin:6px 0;overflow-wrap:anywhere}
+.foot{color:var(--mute);font-size:14px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Родословная: Бортниковы, Логиновы, Евдокимовы, Моховы</h1>
+  <p class="lead">Вятская губерния, Малмыжский уезд, приход села Узи — сейчас Селтинский и Якшур-Бодьинский районы Удмуртии. Обновлено 4 декабря 2026.</p>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--rb)"></span>Бортниковы</span>
+    <span><span class="sw" style="background:var(--rl)"></span>Логиновы, Марамзины</span>
+    <span><span class="sw" style="background:var(--re)"></span>Евдокимовы</span>
+    <span><span class="sw" style="background:var(--rm)"></span>Моховы, Сарычевы</span>
+  </div>
+  <nav class="nav"><a href="#derevo">Древо</a><a href="#lyudi">Люди</a><a href="#dokumenty">Документы</a><a href="#mesta">Места</a><a href="#voprosy">Поиски</a><a href="#istochniki">Источники</a></nav>
+  <p class="lead" style="margin-top:14px">Для родных: если что-то записано не так или вы знаете, где ещё поискать, напишите Анне — имя человека и номер строки в его карточке. У каждой строки пометка, откуда она: документ семьи, архив, предание или «проверить». В разделе «Поиски» — что мы ищем сейчас и что уже проверили.</p>
+</div></header>
+
+<section class="band treeband" id="derevo">
+  <div class="treehead wrap"><h2>Древо</h2></div>
+  <p class="hint">Вверху дети, под ними дедушка и бабушка, ниже — их отцы и матери и дальше вглубь: корни внизу, как у дерева. Каждое поколение — своя полоса. Линия к отцу или матери окрашена в цвет их рода, так видно, где роды сходятся. Нажми на окошко, чтобы открыть карточку; древо двигается пальцем в стороны.</p>
+  <div class="legend" style="padding:0 max(4vw,16px)"><span><span class="sw" style="background:var(--rb)"></span>Бортниковы</span><span><span class="sw" style="background:var(--rl)"></span>Логиновы, Марамзины</span><span><span class="sw" style="background:var(--re)"></span>Евдокимовы</span><span><span class="sw" style="background:var(--rm)"></span>Моховы, Сарычевы</span></div>
+  <div class="scroller" id="sc"><div class="canvas" id="cv"></div></div>
+</section>
+
+<section class="band" id="lyudi"><div class="wrap">
+  <h2>Люди</h2>
+  <div class="legend" style="margin:0 0 6px"><span><span class="b doc">документ семьи</span> бумаги из дома</span><span><span class="b arch">архив</span> метрики, ЦАМО</span><span><span class="b leg">предание</span> тетрадь, рассказы</span><span><span class="b q">проверить</span> не доказано</span></div>
+  <div id="rods"></div>
+</div></section>
+
+<section class="band treeband" id="dokumenty"><div class="wrap">
+  <h2>Документы семьи</h2>
+  <p class="lead" style="margin-bottom:14px">Фото бумаг из дома. Сканы архивных записей открываются по ссылке «запись» в карточках.</p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="mesta"><div class="wrap">
+  <h2>Места</h2>
+  <table class="stack"><thead><tr><th>Место</th><th>Тогда</th><th>Сейчас</th><th>Кто там жил</th></tr></thead><tbody id="places"></tbody></table>
+</div></section>
+
+<section class="band treeband" id="voprosy"><div class="wrap">
+  <h2>Поиски</h2>
+  <h3>Ищем дальше</h3><ul class="qs" id="next"></ul>
+  <h3 style="margin-top:20px">Уже проверено</h3><ul class="qs" id="done"></ul>
+  <h3 style="margin-top:20px">Церкви, где могут быть записи</h3><ul class="qs" id="churches"></ul>
+</div></section>
+
+<section class="band" id="istochniki"><div class="wrap">
+  <h2>Источники</h2>
+  <ul class="src" id="srcs"></ul>
+  <p class="foot">Записи FamilySearch открываются после входа в бесплатный аккаунт. Даты из церковных книг до 1918 года — по старому стилю.</p>
+</div></section>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Документ"><button class="x" id="lbx" aria-label="Закрыть">×</button><img id="lbi" alt=""><p id="lbc"></p></div>
+
+<script>
+{
+const FS = id => 'https://www.familysearch.org/ark:/61903/1:1:' + id;
+const PN = p => 'https://pamyat-naroda.ru/heroes/' + p + '/';
+const DOC = {
+ 'darya-rozhd':'Свидетельство о рождении Моховой Дарьи Елизаровны, 1.03.1903',
+ 'anna-rozhd':'Свидетельство о рождении Логиновой Анны Алексеевны, 28.01.1911 (повторное)',
+ 'evdokimovy-brak':'Свидетельство о браке Евдокимова А. А. и Моховой Д. Е., 24.02.1924 (выдано в 1957)',
+ 'bortnikovy-brak':'Свидетельство о браке Бортникова Я. М. и Логиновой А. А., 11.01.1931',
+ 'knizhka-materi':'Личная книжка матери: Евдокимова Дарья Елизаровна, д. Ст. Узи',
+ 'knizhka-deti':'Личная книжка матери: сведения о детях',
+ 'tetrad-1':'Тетрадь: Бортниковы и Логиновы',
+ 'tetrad-2':'Тетрадь: Евдокимовы и Моховы'
+};
+// r: b Бортниковы, l Логиновы/Марамзины, e Евдокимовы, m Моховы/Сарычевы
+const P = [
+ {id:'aleksandr-ya', s:'Бортников', g:'Александр Яковлевич', y:'13.12.1931 —', r:'b', role:'дедушка', fa:'yakov', mo:'anna-l', sp:'elizaveta',
+  facts:[['Родился 13 декабря 1931 (по паспорту); ту же дату пишет его внук в запросе о Якове на сайте «Забытый полк»','doc','http://www.polk.ru/pomogite-najjti/26927/'],['Сын Якова Михайловича и Анны Алексеевны Бортниковых','doc']],
+  todo:['Место рождения (скорее всего, Покровцы)','Годы жизни, где жил']},
+ {id:'elizaveta', s:'Бортникова (Евдокимова)', g:'Елизавета Александровна', y:'3.11.1928 —', r:'e', role:'бабушка', fa:'evd-aa', mo:'darya', sp:'aleksandr-ya', docs:['knizhka-deti'],
+  facts:[['Родилась 3 ноября 1928 (по паспорту; в разных бумагах дата может отличаться на день-два)','doc'],['В книжке матери Дарьи Елизаровны вторая в списке детей, рядом пометка «выбыла взамуж»','doc']],
+  todo:['Запись о рождении в книгах ЗАГС Старо-Зятцинского района','Дата брака с Александром Яковлевичем']},
+
+ {id:'yakov', s:'Бортников', g:'Яков Михайлович', y:'15(28).10.1911 — XII.1941', r:'b', role:'прадед', fa:'mikhail', mo:'evdokiya-m', sp:'anna-l', docs:['bortnikovy-brak','tetrad-1'],
+  b:'д. Каравай (Коровай), приход Старых Зятцев — по метрике; позже семья жила в Покровцах', d:'пропал без вести на фронте, декабрь 1941',
+  facts:[
+   ['Родился 15 октября 1911 (по старому стилю; по новому — 28 октября), крещён 16-го, запись № 189 в книге Старых Зятцев: «деревни Каравая крестьянин Михаил Трофимов Бортников и законная его жена Евдокия Михайлова, оба православные». Крёстный — крестьянин Кондратий Александров Опарин, муж тёти Татьяны Трофимовны (его деревня в записи читается неуверенно). В семейных бумагах день рождения — 3 ноября','arch','https://www.familysearch.org/ark:/61903/3:1:3QS7-L9ZN-GB7R'],
+   ['Брак с Анной Алексеевной Логиновой — 11 января 1931 года, Старо-Зятцинский сельсовет; фамилия после брака — Бортниковы','doc'],
+   ['Призван в 1941 году Старо-Зятцинским райвоенкоматом, красноармеец','arch',PN('person-hero105425750')],
+   ['Пропал без вести в декабре 1941. В донесении военкомата: «жена — Бортникова Анна Алексеевна, д. Покровцы» (ЦАМО, ф. 58, оп. 18004, д. 733)','arch',PN('memorial-chelovek_dopolnitelnoe_donesenie58782481')],
+   ['Внесён в Книгу памяти Удмуртской Республики, том 3','arch'],
+   ['Отправлен со станции Шолья; 357-я стрелковая дивизия — по сведениям внука на «Забытом полке»','q','http://www.polk.ru/pomogite-najjti/26927/'],
+   ['Одна запись сделана Свердловским военкоматом: возможно, семья позже жила в Ижевске','q']],
+  todo:['Где и в какой части был в декабре 1941']},
+ {id:'anna-l', s:'Бортникова (Логинова)', g:'Анна Алексеевна', y:'28.01.1911 — 16.11.198?', r:'l', role:'прабабушка', fa:'aleksei-l', mo:'anisia', sp:'yakov', docs:['anna-rozhd','bortnikovy-brak'],
+  b:'д. Антошкино (Узинский приход)',
+  facts:[
+   ['Родилась 28 января 1911 в д. Антошкино; запись о рождении от 31 января 1911, № 19. Отец — Логинов Алексей Титович, мать — Логинова Анисия Прокопьевна','doc'],
+   ['Брак с Яковом Михайловичем Бортниковым — 11 января 1931','doc'],
+   ['Год смерти 198? — последняя цифра в тетради неразборчива','leg']],
+  todo:['Год смерти','Где похоронена']},
+ {id:'evd-aa', s:'Евдокимов', g:'Александр Александрович', y:'20.11.1904 — 20/21.10.1973', r:'e', role:'прадед', fa:'evd-ap', mo:'tatiana-i', sp:'darya', docs:['evdokimovy-brak','tetrad-2'],
+  b:'д. Светляны (Игринский р-н), Узинский приход', d:'20 или 21 октября 1973',
+  facts:[
+   ['Родился 20 ноября 1904 (метрика Узинской церкви; в тетради — 23-е, возможно, день крещения). Отец Александр Потапович, мать Татьяна Ивановна','arch',FS('X4C2-YVXN')],
+   ['Венчание с Дарьей Елизаровной Моховой — 24 февраля 1924 в Узях; запись ЗАГС № 18 того же дня','arch',FS('X4HR-4YL5')],
+   ['Брак 24.02.1924, запись № 18 — повторное свидетельство о браке','doc'],
+   ['Призван 5 февраля 1943 Старо-Зятцинским РВК. Ефрейтор, номер орудия 7-й батареи 778-го артполка 247-й стрелковой дивизии, 1-й Белорусский фронт. Кандидат в члены ВКП(б)','arch',PN('podvig-chelovek_nagrazhdenie32192521')],
+   ['Медаль «За боевые заслуги» (15.11.1944): в июле—августе 1944, в боях на Западном Буге и за плацдармы на Висле, огнём его орудия уничтожены станковый и ручной пулемёты, подавлена миномётная батарея','arch',PN('podvig-chelovek_nagrazhdenie32192521')],
+   ['Медаль «За отвагу» (28.03.1945); орден Отечественной войны II степени (20.05.1945)','arch',PN('podvig-chelovek_nagrazhdenie32192521')]],
+  kids:'по книжке матери: Прасковья 1926 (умерла 24.IV.194?), Елизавета 1928, Людмила 1930, Михаил 1932, Юрий 1938, Александр 1942, Иван 194?; в метриках Узей есть ещё дочь Анна (дата не уточнена)',
+  todo:['Прочитать наградные листы на медаль «За отвагу» и орден','Где похоронен']},
+ {id:'darya', s:'Евдокимова (Мохова)', g:'Дарья Елизаровна', y:'1.03.1903 — 6.12.1988', r:'m', role:'прабабушка', fa:'elizar', mo:'tatiana-a', sp:'evd-aa', docs:['darya-rozhd','evdokimovy-brak','knizhka-materi','knizhka-deti'],
+  b:'д. Старые Узи',
+  facts:[
+   ['Родилась 1 марта 1903 в д. Старые Узи; запись № 34 от 3 марта 1903. Отец Елизар Самуилович, мать Татьяна Аксентьевна','doc'],
+   ['Та же дата в метрической книге Узинской церкви','arch',FS('X4CL-MWC6')],
+   ['Личная книжка матери АБ № 667455: дер. Ст. Узи Узинского с/с, семеро детей','doc'],
+   ['Училась в церковно-приходской школе с. Узи, награждена Евангелием; законоучитель Овчинников (?)','leg']],
+  todo:['Где похоронена','Законоучитель Овчинников — в книгах Узей есть Овчинниковы']},
+
+ {id:'mikhail', s:'Бортников', g:'Михаил Трофимович', y:'1888 — после войны', r:'b', role:'прапрадед', fa:'trofim-b', sp:'evdokiya-m', docs:['tetrad-1'],
+  facts:[['Крестьяне. Жил в Коровае, потом в Покровцах (около 20 дворов); скорее всего, родился в деревне Коровай','leg'],
+   ['В 1916 году — «деревни Каравая крестьянин Михаил Трофимов Бортников и жена его Евдокия Михайловна» (рождение дочери Христины, книга Старых Зятцев)','arch',FS('X4CG-1ZK3')],
+   ['В 1911 году семья тоже жила в деревне Каравай — так записано при крещении Якова; крёстным был Кондратий Александров Опарин, муж сестры Татьяны','arch','https://www.familysearch.org/ark:/61903/3:1:3QS7-L9ZN-GB7R'],
+   ['Родился в 1888 году — по записям тёти Светы (из бумаг тёти Вали)','leg'],
+   ['Сёстры: Татьяна Трофимовна (замужем за Кондратием Александровичем Опариным, 4 детей) и Ольга Трофимовна (около 1894; венчалась 22 января 1912 в Старых Зятцах с Никандром Лазаревичем Шутовым, 5 детей)','arch',FS('X4CP-RNK3')],
+   ['Умер после войны в Ижевске, жил на улице Колхозной; от опухоли желудка','leg']],
+  kids:'Наталья (1908, старшая; замужем за Ильёй Яковлевичем Халявиным), Яков (15.10.1911 по метрике), Варвара (4.12.1913; муж Василий Докучаев, жили в Глазове), Христина (12.03.1916; муж Степан Михайлович Русских), Татьяна («Тоня»; муж Иван Иванович Бруев), Дмитрий (жил в Ижевске, жена Зина). Даты 1911, 1913 и 1916 — по метрикам Старых Зятцев, остальное — по записям тёти Светы',
+  todo:['Запись о рождении 1888 — где? Дедушка говорил, что предки пришли из Кировской области','Венчание с Евдокией Прохоровой: в Старых Зятцах за 1907 и начало 1908 его нет — искать в Узях, в соседних приходах и в 1906 году']},
+ {id:'evdokiya-m', s:'Бортникова (Прохорова)', g:'Евдокия Михайловна', y:'1887 — ?', r:'b', role:'прапрабабушка', sp:'mikhail',
+  b:'Старые Зятцы (по записям тёти Светы)',
+  facts:[['Девичья фамилия Прохорова, родом из Старых Зятцев, 1887 года — по записям тёти Светы (из бумаг тёти Вали)','leg'],['Жена Михаила Трофимовича, мать Варвары (1913) и Христины (1916) — «Евдокия Михайлова/Михайловна»','arch',FS('X4CG-1ZK3')],['Мать Якова и его сестёр и брата — по семейным записям','leg']],
+  todo:['Рождение 1887 — книги Старых Зятцев (Прохоровы)','Запись о венчании']},
+ {id:'aleksei-l', s:'Логинов', g:'Алексей Титович', y:'14.03.1890 — ?', r:'l', role:'прапрадед', fa:'tit', mo:'lukiya', sp:'anisia', docs:['tetrad-1'],
+  b:'приход Старых Зятцев (Малмыжский уезд); семья числилась за Глазовским уездом, приходом села Караул, починком Митрофановским (в других записях — Матрёновским)',
+  facts:[
+   ['Родился 14 марта 1890, крещён 16-го (вторая цифра читается не совсем уверенно), запись № 47 в книге Старых Зятцев: «Глазовского уезда, Караульского прихода, починка Митрофановского крестьянин Тит Афанасьев Логинов и законная супруга Лукия Афанасьева, оба православные»',"arch",'https://www.familysearch.org/search/catalog/film?dgs=007478407&cat=662317&i=391'],
+   ['Венчание 3 февраля 1908 в Узинской церкви: «Глазовского уезда прихода села Караула починка Матреновского(?) крестьянин», живший в приходе Старых Зятцев, «первым браком, 17 лет 10 месяцев». Невеста — Анисия, дочь Прокопия Марамзина из д. Антошкиной, 19 лет','arch',FS('X4CG-M9L1')],
+   ['Отец Анны (1911) и Петра (1922)','doc'],
+   ['Служил в царской армии — офицер или унтер-офицер, награждён крестом','leg'],
+   ['Похоронен в Узях вместе с женой','leg'],
+   ['Дедушка Александр Яковлевич рассказывал, что предки пришли из Кировской области. Караул, откуда числились Логиновы, сейчас как раз в Кировской области','leg'],
+   ['Братья и сёстры: Исидор (около 1878 — 1887), Александра (около 1885 — 1886), Афанасий (1887), Евдокия (1896)','arch',FS('X4CP-7WZG')],
+   ['Не путать: в приходе села Копки жили другие Логиновы — Тит Андреевич (1835—1912) с сыновьями, среди них тоже Алексей Титович (около 1856, жена Анисия Семёновна). Это другая семья, Малмыжского уезда','q']],
+  todo:['Служба: полк, звание, награда — фото с крестом, gwar.mil.ru, наградные списки Георгиевских кавалеров','Год смерти']},
+ {id:'anisia', s:'Логинова (Марамзина)', g:'Анисия Прокопьевна', y:'около 1889 — ?', r:'l', role:'прапрабабушка', fa:'prokopii', sp:'aleksei-l',
+  b:'д. Антошкино',
+  facts:[['Дочь крестьянина д. Антошкиной Прокопия Марамзина, 19 лет на венчании 3.02.1908','arch',FS('X4CG-M9L1')],['Мать Петра (19.06.1922) — «Анисья Прокопьева»','arch',FS('X4HP-5RMQ')],['Похоронена в Узях','leg']],
+  todo:['Даты рождения и смерти']},
+ {id:'petr-l', s:'Логинов', g:'Пётр Алексеевич', y:'19.06.1922 — 14.09.1942', r:'l', role:'брат прабабушки Анны', fa:'aleksei-l', mo:'anisia', side:1,
+  b:'д. Антошкино', d:'убит на Кавказе',
+  facts:[['Родился 19 июня 1922 (метрика Узинской церкви). В военных документах — 1923, в тетради — «21?»','arch',FS('X4HP-5RMQ')],['Красноармеец 59-й стрелковой бригады. Убит 14 сентября 1942, похоронен в пос. Западный Советский Малгобекского района (ныне Ингушетия), «на южном склоне высоты 555»','arch',PN('person-hero105627305')]],
+  todo:['Есть ли он на мемориале в Малгобеке']},
+ {id:'evd-ap', s:'Евдокимов', g:'Александр Потапович', y:'1875 — ?', r:'e', role:'прапрадед', fa:'potap', mo:'marfa-f', sp:'tatiana-i',
+  facts:[['Жена Татьяна Ивановна. Дети (все в Узинском приходе): Семён 1897, Пётр 1899, Вера 1901, Александр 1904, Клавдия 1908, Георгий 1911, Евдокия 1913, Иоанн 1915, Гликерия 1916, Дмитрий 1920, Фаина 1922 (умерла в 1923)','arch',FS('X4C2-YVXN')]],
+  todo:['Годы жизни, запись о венчании (около 1896)']},
+ {id:'tatiana-i', s:'Евдокимова', g:'Татьяна Ивановна', y:'? — ?', r:'e', role:'прапрабабушка', fa:'ivan-t', sp:'evd-ap',
+  facts:[['Мать Александра Александровича; в метриках «Татиана Иванова / Иоаннова»','arch',FS('X4C2-YVXN')]], todo:['Девичья фамилия']},
+ {id:'elizar', s:'Мохов', g:'Елизар Самуилович', y:'около 1862 — 2.05.1911', r:'m', role:'прапрадед', fa:'samuil', sp:'tatiana-a', docs:['tetrad-2'],
+  d:'д. Старые Узи, 49 лет',
+  facts:[['Венчание с Татьяной Авксентьевной Сарычевой — 12 ноября 1882, Узи','arch',FS('X4CG-M9P5')],['Умер 2 мая 1911 в д. Старые Узи, 49 лет. В графе причины рядом читается «от чахотки» — строку нужно сверить','arch',FS('X4CL-2DXZ')],['Братья: Андрей (около 1853 — 1921) и Василий Самуиловичи','arch']],
+  kids:'Алексей 1883, Василий 1885, Ольга 1886, Александр 1891, Агриппина 1892, Анна 1893, Симеон 1895, Прокопий 1897, Феодосия 1900, Дарья 1903, Мария 1904',
+  todo:['Кто из детей «Парфён» в тетради (может быть, Прокопий?)']},
+ {id:'tatiana-a', s:'Мохова (Сарычева)', g:'Татьяна Авксентьевна', y:'? — ?', r:'m', role:'прапрабабушка', fa:'avksentii', sp:'elizar',
+  facts:[['Дочь Авксентия Сарычева; в свидетельстве Дарьи — «Татьяна Аксентьевна», в тетради — «Анкеновна»','arch',FS('X4CG-M9P5')]], todo:['Годы жизни']},
+
+ {id:'trofim-b', s:'Бортников', g:'Трофим', y:'', r:'b', role:'3-кратный прадед', facts:[['Дети: Татьяна (Опарина), Михаил (1888), Ольга (Шутова, около 1894)','leg'],['Про его жену в семейных записях: имя неизвестно, «смуглая кожа»','leg']], todo:['Деревня, годы; имя жены']},
+ {id:'tit', s:'Логинов', g:'Тит Афанасьевич', y:'1850-е — ?', r:'l', role:'3-кратный прадед', fa:'afanasii-l', sp:'lukiya',
+  facts:[['Крестьянин Глазовского уезда, прихода села Караул, починка Митрофановского (в записи 1887 года — «деревни Матрёновской»). С семьёй жил в приходе Старых Зятцев','arch',FS('X4CP-3ZGF')],
+   ['Старший известный ребёнок родился около 1878 — значит, сам Тит родился примерно в 1850-х','q'],
+   ['В семье помнили дочь Авдотью (Евдокию) — она нашлась: Евдокия, родилась 23 февраля 1896','arch',FS('X4CP-7WZG')]],
+  kids:'Исидор (около 1878 — 21.05.1887), Александра (около 1885 — 17.03.1886), Афанасий (9.01.1887), Алексей (14.03.1890), Евдокия (23.02.1896)',
+  todo:['Рождение Тита: книги Караула 1854—1857 просмотрены, его там нет — дальше 1858 и 1848—1853; возможно, он родился раньше или в другом приходе','Венчание Тита и Лукии (около 1877)']},
+ {id:'lukiya', s:'Логинова', g:'Лукия Афанасьевна', y:'', r:'l', role:'3-кратная прабабушка', sp:'tit',
+  facts:[['Жена Тита Афанасьевича, мать Афанасия (1887), Алексея (1890), Евдокии (1896)','arch',FS('X4CP-3ZGF')]],
+  todo:['Девичья фамилия — запись о венчании']},
+ {id:'afanasii-l', s:'Логинов', g:'Афанасий', y:'', r:'l', role:'4-кратный прадед',
+  facts:[['Известен по отчеству сына — Тит Афанасьевич','arch',FS('X4CP-3ZGF')]],
+  todo:['Ревизская сказка 1858 года по приходу Караула — там будет вся семья с возрастами']},
+ {id:'prokopii', s:'Марамзин', g:'Прокопий', y:'', r:'l', role:'3-кратный прадед', facts:[['Крестьянин д. Антошкиной; Марамзины — одна из старых семей деревни (две семьи в 1891)','arch','https://rodnaya-vyatka.ru/places/91146']], todo:['Отчество, жена']},
+ {id:'potap', s:'Евдокимов', g:'Потап Трофимович', y:'около 1845 — 30.07.1920', r:'e', role:'3-кратный прадед', fa:'trofim-e', mo:'irina-a', sp:'marfa-f', facts:[['Умер 30 июля 1920, Узинский приход; жена Марфа Фёдоровна','arch',FS('X4HR-46WT')]], todo:['Запись о венчании']},
+ {id:'marfa-f', s:'Евдокимова', g:'Марфа Фёдоровна', y:'', r:'e', role:'3-кратная прабабушка', sp:'potap', facts:[['Жена Потапа Трофимовича','arch',FS('X4HR-46WT')]], todo:['Девичья фамилия']},
+ {id:'ivan-t', s:'', g:'Иван', y:'', r:'e', role:'отец Татьяны Ивановны', facts:[['Известен по отчеству дочери','arch']], todo:['Фамилия']},
+ {id:'samuil', s:'Мохов', g:'Самуил Саввич', y:'около 1833 — 4.04.1910', r:'m', role:'3-кратный прадед', fa:'savva', docs:['tetrad-2'],
+  facts:[['Умер 4 апреля 1910 в Узинском приходе, около 77 лет','arch',FS('X4CL-K5Q6')],['Сыновья: Андрей (около 1853 — 9.06.1921), Василий (жена Марфа Ионовна, дети 1875—1897), Елизар','arch',FS('X4HR-4PPG')],['Предание: Василий Мохов (1867—1916) — революционер, был убит; перезахоронен в Узях у дороги, там памятник. По метрикам Василий Самуилович родился раньше 1867 — даты или человек под вопросом','leg']],
+  todo:['Надпись на памятнике у дороги в Узях','Запись о смерти Василия']},
+ {id:'avksentii', s:'Сарычев', g:'Авксентий', y:'', r:'m', role:'3-кратный прадед', facts:[['Отец Татьяны Авксентьевны','arch',FS('X4CG-M9P5')]], todo:['Деревня, годы']},
+ {id:'trofim-e', s:'Евдокимов', g:'Трофим Васильевич', y:'около 1808 — 29.01.1888', r:'e', role:'4-кратный прадед', fa:'vasilii-e', sp:'irina-a', facts:[['Умер 29 января 1888, Узинский приход; жена Ирина Андреевна. Сыновья — Потап, Дмитрий (около 1858), Николай','arch',FS('X4CL-VPC8')]], todo:['Ревизские сказки 1834 и 1850 годов']},
+ {id:'irina-a', s:'Евдокимова', g:'Ирина Андреевна', y:'', r:'e', role:'4-кратная прабабушка', sp:'trofim-e', facts:[['Жена Трофима Васильевича','arch',FS('X4CL-VPC8')]], todo:['Девичья фамилия']},
+ {id:'savva', s:'Мохов', g:'Савва', y:'', r:'m', role:'4-кратный прадед', facts:[['Известен по отчеству сына Самуила; ещё один сын — Иван Саввич (около 1822 — 1875)','arch']], todo:['Ревизские сказки']},
+ {id:'vasilii-e', s:'Евдокимов', g:'Василий', y:'конец XVIII века', r:'e', role:'5-кратный прадед', facts:[['Известен по отчеству сына Трофима — самый ранний предок, найденный пока','arch']], todo:['Ревизская сказка 1795 или 1811 года']}
+];
+const RC={b:'var(--rb)',l:'var(--rl)',e:'var(--re)',m:'var(--rm)'};
+const R = {b:['Бортниковы','Род дедушки по отцу. Деревни Коровай и Покровцы.'],l:['Логиновы и Марамзины','Род прабабушки Анны Алексеевны. Антошкино; Логиновы пришли из Глазовского уезда.'],e:['Евдокимовы','Род бабушки Елизаветы по отцу. Узинский приход, Светляны; известны до конца XVIII века.'],m:['Моховы и Сарычевы','Род бабушки Елизаветы по матери. Деревня Старые Узи.']};
+const BL = {doc:'документ семьи',arch:'архив',leg:'предание',q:'проверить'};
+const by = Object.fromEntries(P.map(p=>[p.id,p]));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const full = p => [p.s,p.g].filter(Boolean).join(' ');
+
+/* ---- древо ---- */
+const links=[]; let uid=0;
+function box(p,cls='',g=1){
+  if(!p||p.unk) return `<div class="box unk" data-g="${g}" id="bx-${p?p.id:'u'+(uid++)}">${esc(p?p.label:'?')}</div>`;
+  return `<button class="box ${cls}" data-g="${g}" id="bx-${p.id}" style="--c:${RC[p.r]}" data-go="${p.id}"><span class="sn">${esc(p.s||p.g)}</span>${p.s?`<span class="gn">${esc(p.g)}</span>`:''}${p.y?`<span class="yr">${esc(p.y)}</span>`:''}<span class="rl">${esc(p.role)}</span></button>`;
+}
+function unit(id,cls,g=1){
+  const p=by[id];
+  const ups=[];
+  if(p&&!p.unk&&(p.fa||p.mo)){
+    ups.push(p.fa?p.fa:'?fa'); ups.push(p.mo?p.mo:'?mo');
+  }
+  let par='';
+  if(ups.length){
+    par='<div class="par">'+ups.map(u=>{
+      if(u[0]==='?'){const k='u'+(uid++); links.push([p.id,k]); return `<div class="unit"><div class="box unk" data-g="${g+1}" id="bx-${k}">${u==='?fa'?'отец':'мать'} — ?</div></div>`;}
+      links.push([p.id,u]); return unit(u,'',g+1);
+    }).join('')+'</div>';
+  }
+  return `<div class="unit">${box(p,cls,g)}${par}</div>`;
+}
+const cv=document.getElementById('cv');
+const GEN={0:['дети',''],1:['дедушка и бабушка','1928—1931'],2:['прадеды','1903—1911'],3:['прапрадеды','1860—1890'],4:['3× прадеды','1830—1850-е'],5:['4× прадеды','около 1800—1830'],6:['5× прадеды','конец XVIII века']};
+cv.innerHTML = `<div id="bands"></div><svg id="ln"></svg><div class="kidsrow"><div class="box kids" data-g="0" id="bx-kids"><span class="sn">Дети Александра и Елизаветы</span></div></div>
+ <div class="rootrow">${unit('aleksandr-ya','root')}${unit('elizaveta','root')}</div>`;
+function rel(el){const a=el.getBoundingClientRect(),c=cv.getBoundingClientRect();return {x:a.left-c.left,y:a.top-c.top,w:a.width,h:a.height};}
+function draw(){
+  const s=document.getElementById('ln'); s.setAttribute('width',cv.scrollWidth); s.setAttribute('height',cv.scrollHeight);
+  const groups={};
+  for(const [c,p] of links){(groups[c]=groups[c]||[]).push(p);}
+  const D={}; const add=(k,t)=>{D[k]=(D[k]||'')+t;}; const rod=id=>by[id]&&!by[id].unk?by[id].r:'x';
+  for(const c in groups){
+    const cb=document.getElementById('bx-'+c); if(!cb) continue;
+    const r=rel(cb), cx=r.x+r.w/2, bot=r.y+r.h;
+    const ps=groups[c].map(id=>[id,document.getElementById('bx-'+id)]).filter(x=>x[1]).map(([id,el])=>[id,rel(el)]);
+    if(!ps.length) continue;
+    const top=Math.min(...ps.map(([,q])=>q.y)), mid=(top+bot)/2+(c==='elizaveta'?9:0);
+    add(rod(c),`M${cx},${bot}V${mid}`);
+    for(const [id,q] of ps){const px=q.x+q.w/2; add(rod(id),`M${cx},${mid}H${px}V${q.y}`);}
+  }
+  const a=rel(document.getElementById('bx-aleksandr-ya')), b=rel(document.getElementById('bx-elizaveta'));
+  const my=a.y+a.h/2, mx=(a.x+a.w+b.x)/2;
+  const kb=document.getElementById('bx-kids'), kr=kb.parentElement;
+  kr.style.paddingLeft=Math.max(0,mx-rel(kr).x-kb.offsetWidth/2)+'px';
+  const k=rel(kb); window.__mx=mx;
+  s.innerHTML=Object.entries(D).map(([r,d])=>`<path class="c-${r}" d="${d}"/>`).join('')+`<path class="m" d="M${a.x+a.w},${my}H${b.x}M${mx},${my}V${k.y+k.h}"/>`;
+  const rows={};
+  cv.querySelectorAll('.box').forEach(el=>{const g=el.dataset.g, q=rel(el), o=rows[g]||(rows[g]={t:1e9,b:0}); o.t=Math.min(o.t,q.y); o.b=Math.max(o.b,q.y+q.h);});
+  document.getElementById('bands').innerHTML=Object.entries(rows).map(([g,o])=>{const L=GEN[g]||['',''];return `<div class="bg" style="top:${o.t-12}px;height:${o.b-o.t+24}px"><span class="gl"><b>${L[0]}</b>${L[1]}</span></div>`;}).join('');
+}
+function equalize(){
+  const bs=[...cv.querySelectorAll('.box')];
+  bs.forEach(b=>b.style.minHeight='');
+  const h={}; bs.forEach(b=>{const g=b.dataset.g; h[g]=Math.max(h[g]||0,b.offsetHeight);});
+  bs.forEach(b=>{if(!b.classList.contains('kids')) b.style.minHeight=h[b.dataset.g]+'px';});
+}
+const ro=new ResizeObserver(draw); ro.observe(cv);
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{equalize(); draw(); draw(); const sc=document.getElementById('sc'); const off=cv.getBoundingClientRect().left-sc.getBoundingClientRect().left+sc.scrollLeft; sc.scrollLeft=Math.max(0,off+window.__mx-sc.clientWidth/2);});
+cv.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){location.hash=b.dataset.go;}});
+
+/* ---- карточки ---- */
+function th(k){return `<button class="th" data-doc="${k}" aria-label="${esc(DOC[k])}"><img src="docs/th-${k}.jpg" alt="${esc(DOC[k])}" loading="lazy"></button>`;}
+function card(p){
+  const rl=[];
+  for(const [lab,key] of [['Отец','fa'],['Мать','mo'],['Супруг(а)','sp']]) if(p[key]&&by[p[key]]&&!by[p[key]].unk) rl.push([lab,`<a href="#${p[key]}">${esc(full(by[p[key]]))}</a>`]);
+  if(p.b) rl.push(['Родился(ась)',esc(p.b)]); if(p.d) rl.push(['Умер(ла)',esc(p.d)]);
+  const ch=P.filter(c=>c.fa===p.id||c.mo===p.id);
+  return `<article class="card" id="${p.id}" style="--c:${RC[p.r]}">
+   <h3 class="nm">${esc(full(p))}</h3><div class="life">${esc(p.role)}${p.y?' · '+esc(p.y):''}</div>
+   ${rl.length?`<dl>${rl.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}
+   ${ch.length?`<div class="kidsl">Дети в древе: ${ch.map(c=>`<a href="#${c.id}">${esc(c.g.split(' ')[0])}</a>`).join(', ')}</div>`:''}
+   ${p.kids?`<div class="kidsl">Все дети: ${esc(p.kids)}</div>`:''}
+   <ol>${p.facts.map(([t,s,u])=>`<li>${esc(t)} <span class="b ${s}">${BL[s]}</span>${u?` <a href="${u}" target="_blank" rel="noopener">запись</a>`:''}</li>`).join('')}</ol>
+   ${p.docs?`<div class="thumbs">${p.docs.map(th).join('')}</div>`:''}
+   ${p.todo&&p.todo.length?`<div class="todo"><b>Ещё узнать</b><ul>${p.todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  </article>`;
+}
+document.getElementById('rods').innerHTML = Object.entries(R).map(([k,[t,d]])=>`<div class="rod"><h3 style="font-size:22px;margin-bottom:4px">${t}</h3><p>${d}</p><div class="cards">${P.filter(p=>p.r===k&&!p.unk).map(card).join('')}</div></div>`).join('');
+document.getElementById('gal').innerHTML = Object.keys(DOC).map(k=>`<figure>${th(k)}<figcaption>${esc(DOC[k])}</figcaption></figure>`).join('');
+
+/* ---- окно документа ---- */
+const lb=document.getElementById('lb'), lbi=document.getElementById('lbi'), lbc=document.getElementById('lbc');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-doc]'); if(!t) return; const k=t.dataset.doc; lbi.src='docs/'+k+'.jpg'; lbi.alt=DOC[k]; lbc.textContent=DOC[k]; lb.classList.add('on'); document.getElementById('lbx').focus();});
+const close=()=>{lb.classList.remove('on'); lbi.removeAttribute('src');};
+document.getElementById('lbx').addEventListener('click',close);
+lb.addEventListener('click',e=>{if(e.target===lb) close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
+
+/* ---- места, поиски, источники ---- */
+const PL = [
+ ['Узи','село Узинское, Малмыжский уезд Вятской губернии; Вознесенская церковь (с 1826)','Селтинский район Удмуртии','Моховы, Евдокимовы, Логиновы — почти все записи в книгах этой церкви'],
+ ['Старые Узи','починок Стар-Узи, Узинский приход','Селтинский район, около 6 км от Антошкина','Моховы: Самуил, Елизар, Дарья'],
+ ['Антошкино','починок Антошкин, Узинская волость','Селтинский район, Узинское поселение','Марамзины, Логиновы: Анисия, Анна, Пётр'],
+ ['Покровцы','Старо-Зятцинский сельсовет','5 км от Антошкина','Бортниковы: Михаил, Яков, Анна'],
+ ['Коровай (Каравай)','деревня Каравайская, Узинский приход','около 6 км от Антошкина','Бортниковы: Михаил Трофимович с семьёй жил здесь в 1916 году (метрика)'],
+ ['Старые Зятцы','село, Казанско-Богородицкая церковь (с 1863); в 1935—1963 центр Старо-Зятцинского района','Якшур-Бодьинский район','военкомат и ЗАГС, где записаны Яков, Пётр, Александр; в метриках этой церкви — Логиновы (Тит, Алексей) и Бортниковы (Михаил)'],
+ ['Светляны','деревня','Игринский район','Евдокимов Александр Александрович — родился'],
+ ['Караул (Верхокосинское)','село, Казанско-Богородицкая церковь, Елганская волость Глазовского уезда','Богородский район Кировской области','Логиновы числились здесь (починок Митрофановский / Матрёновский), а жили в приходе Старых Зятцев'],
+ ['Выселок, Покровцы','в разные годы Селтинский, Старо-Зятцинский, Якшур-Бодьинский районы','рядом со Старыми Зятцами','Бортниковы — Яков родился в Покровцах']
+];
+document.getElementById('places').innerHTML = PL.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['Место','Тогда','Сейчас','Кто там жил'][i]}">${esc(c)}</td>`).join('')}</tr>`).join('');
+const NX = [
+ 'Служба Алексея Титовича Логинова — gwar.mil.ru: карточки потерь, наградные списки, Георгиевские кавалеры',
+ 'Фото Алексея Титовича с крестом — по погонам и кресту можно узнать звание, полк и награду',
+ 'Тит Афанасьевич: книги Караула 1854—1857 проверены — дальше 1858 и 1848—1853; венчание с Лукией около 1877',
+ 'Венчание Михаила Бортникова и Евдокии Прохоровой: не в Старых Зятцах 1907—1908 — проверить Узи, соседние приходы и 1906 год; там же рождение Натальи (1908)',
+ 'Василий Мохов и памятник у дороги в Узях — надпись на памятнике, районная газета',
+ 'Соседние приходы: границы уездов и волостей менялись, поэтому ищем и в книгах соседних церквей, а не только в Узях',
+ 'Ревизские сказки 1834, 1850 и 1858 годов по Узинскому приходу — чтобы уйти глубже Василия Евдокимова и Саввы Мохова'
+];
+document.getElementById('next').innerHTML = NX.map(t=>`<li>${esc(t)}</li>`).join('');
+const DN = [
+ 'Алфавитные списки нижних чинов Вятской губернии, погибших, раненых и пропавших в 1914—1915 (svrt.ru): Алексея Логинова там нет — значит, в эти годы он не был ранен, убит или в плену, либо записан иначе',
+ 'Проиндексированные поисковиками карточки gwar.mil.ru: Алексея Титовича Логинова нет',
+ 'Метрики Узей (FamilySearch): рождение Анны 1911 года не расшифровано — подтверждено её свидетельством',
+ 'Книга Карсовайской церкви за 1890 год, февраль—март: Алексея Логинова нет (родились три других Алексея). Название села в записи о венчании прочитано заново: Караул, а не Карсовай',
+ '«Память народа»: Алексея Титовича Логинова около 1890 года рождения нет — во Второй мировой, видимо, не воевал или не попал в базу',
+ 'Книга Старых Зятцев за 1890 год, 1 марта — 1 мая: найдено рождение Алексея (14 марта)',
+ 'Расшифрованные книги Старых Зятцев 1882—1889 и 1912—1919: найдены Тит Афанасьевич Логинов с детьми и Михаил Трофимович Бортников с женой Евдокией Михайловной',
+ 'gwar.mil.ru, «Логинов Алексей», Вятская губерния: 61 похожая карточка, только списки потерь; наградных документов 0. Алексея Титовича среди просмотренных нет',
+ 'Книги Караула 1854 и 1855 годов, апрель и август (когда называли Титом): Тита нет. В приходе есть другие Логиновы — Аверкий Ксенофонтович с женой Анисией Федотовной (Тимшинская волость), возможно, родня',
+ 'Ревизская сказка 1858 года по Елганской волости (ЦГА УР, ф. 134, д. 1079): в деле только Тимшинская и Писецкая общины, починка Митрофановского/Матрёновского там нет',
+ 'Книга Старых Зятцев 1911 года: найдено рождение Якова — 15 октября, № 189. В начале ноября 1911 Иакова нет, так что 3 ноября в бумагах — неточная дата',
+ 'Браки Старых Зятцев за весь 1907 год (№ 1—85) и январь—февраль 1908 (№ 1—35): венчания Михаила Бортникова с Евдокией нет',
+ 'Рождения Старых Зятцев, август 1908 (к дню св. Наталии): четыре Натальи, ни одна не дочь Бортниковых',
+ 'Книги Караула 1856 (январь, конец марта—апрель, август) и 1857 (январь, конец марта—апрель, август) — месяцы, когда называли Титом: Тита нет'
+];
+document.getElementById('done').innerHTML = DN.map(t=>`<li>${esc(t)}</li>`).join('');
+const CH = [
+ 'Узи, Вознесенская церковь — книги 1827—1925 на FamilySearch, частично расшифрованы',
+ 'Старые Зятцы, Казанско-Богородицкая церковь — книги 1879—1920 на FamilySearch (ЦГА УР, ф. 177). Здесь записаны и Логиновы, и Бортниковы',
+ 'Кекоран — ближе всего, по словам тёти Светы',
+ 'Удугучин (сейчас Увинский район) — бабушка рассказывала про Удугучинскую церковь; там есть записи о Бортниковых',
+ 'Новые Зятцы; Аламаз (Селтинский район) — ближайший храм'
+];
+document.getElementById('churches').innerHTML = CH.map(t=>`<li>${esc(t)}</li>`).join('');
+const SR = [
+ ['Семейные документы и тетрадь — раздел «Документы семьи»',''],
+ ['«Память народа» — Бортников Яков Михайлович',PN('person-hero105425750')],
+ ['«Память народа» — Логинов Пётр Алексеевич',PN('person-hero105627305')],
+ ['«Память народа» — Евдокимов Александр Александрович',PN('podvig-chelovek_nagrazhdenie32192521')],
+ ['«Забытый полк» — запрос внука о Якове Бортникове','http://www.polk.ru/pomogite-najjti/26927/'],
+ ['FamilySearch — метрические книги Вознесенской церкви с. Узинское, 1827—1925 (ЦГА УР, ф. 134 и 175)','https://www.familysearch.org/search/catalog/819067'],
+ ['FamilySearch — метрические книги Казанско-Богородицкой церкви с. Зятцы (Старые Зятцы), 1879—1920 (ЦГА УР, ф. 177)','https://www.familysearch.org/search/catalog/662317'],
+ ['«Родная Вятка» — Антошкино','https://rodnaya-vyatka.ru/places/91146'],
+ ['«Родная Вятка» — Узи','https://rodnaya-vyatka.ru/places/91184'],
+ ['Алфавитные списки потерь нижних чинов Вятской губернии, буква Л','https://svrt.ru/1914/viatsk/1914-viatsk-l.pdf']
+];
+document.getElementById('srcs').innerHTML = SR.map(([t,u])=>`<li>${u?`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('');
+}
+</script>
+</body>
+</html>
